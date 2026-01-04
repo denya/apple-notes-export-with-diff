@@ -1,0 +1,97 @@
+{
+  "version": "26 on Mac",
+  "file_path": "/test/NoteStore.sqlite",
+  "backup_type": 5,
+  "notes": {
+    "1": {
+      "uuid": "note-uuid-001",
+      "title": "Shopping List",
+      "folder": "Personal",
+      "plaintext": "- Milk\n- Eggs\n- Bread",
+      "creation_time": "2025-01-01 10:00:00 +0100",
+      "modify_time": "2025-01-01 10:00:00 +0100"
+    },
+    "2": {
+      "uuid": "note-uuid-002",
+      "title": "Meeting Notes - Updated",
+      "folder": "Work",
+      "plaintext": "Discussed project timeline. Added new action items.",
+      "creation_time": "2025-01-02 14:00:00 +0100",
+      "modify_time": "2025-01-05 16:00:00 +0100"
+    },
+    "3": {
+      "uuid": "note-uuid-003",
+      "title": "Recipe: Pasta",
+      "folder": "Cooking",
+      "plaintext": "Boil water, add pasta, cook 10 min",
+      "creation_time": "2025-01-03 09:00:00 +0100",
+      "modify_time": "2025-01-03 09:00:00 +0100"
+    },
+    "5": {
+      "uuid": "note-uuid-005",
+      "title": "Note To Move",
+      "folder": "Work",
+      "plaintext": "This note will be moved to Work folder",
+      "creation_time": "2025-01-04 08:00:00 +0100",
+      "modify_time": "2025-01-05 10:00:00 +0100"
+    },
+    "6": {
+      "uuid": "note-uuid-006",
+      "title": "New Project Ideas",
+      "folder": "Work",
+      "plaintext": "1. Build a diff tracker for Apple Notes\n2. Create automation scripts",
+      "creation_time": "2025-01-05 11:00:00 +0100",
+      "modify_time": "2025-01-05 11:00:00 +0100"
+    },
+    "7": {
+      "uuid": "note-uuid-007",
+      "title": "Travel Plans",
+      "folder": "Travel",
+      "plaintext": "Plan trip to Japan",
+      "creation_time": "2025-01-05 12:00:00 +0100",
+      "modify_time": "2025-01-05 12:00:00 +0100"
+    }
+  },
+  "folders": {
+    "10": {
+      "uuid": "folder-uuid-010",
+      "primary_key": 10,
+      "name": "Personal",
+      "account": "iCloud",
+      "account_id": 2,
+      "parent_folder_id": null
+    },
+    "11": {
+      "uuid": "folder-uuid-011",
+      "primary_key": 11,
+      "name": "Work",
+      "account": "iCloud",
+      "account_id": 2,
+      "parent_folder_id": null
+    },
+    "12": {
+      "uuid": "folder-uuid-012",
+      "primary_key": 12,
+      "name": "Cooking",
+      "account": "iCloud",
+      "account_id": 2,
+      "parent_folder_id": null
+    },
+    "14": {
+      "uuid": "folder-uuid-014",
+      "primary_key": 14,
+      "name": "Inbox",
+      "account": "iCloud",
+      "account_id": 2,
+      "parent_folder_id": null
+    },
+    "16": {
+      "uuid": "folder-uuid-016",
+      "primary_key": 16,
+      "name": "Travel",
+      "account": "iCloud",
+      "account_id": 2,
+      "parent_folder_id": null
+    }
+  }
+}
