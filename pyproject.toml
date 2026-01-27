@@ -2,13 +2,16 @@
 name = "notes-diff-tracker"
 version = "0.1.0"
 description = "Diff tracker for Apple Notes exports"
-requires-python = ">=3.12"
+requires-python = ">=3.10"
 dependencies = [
     "pydantic>=2.0",
+    "protobuf>=5.0",
+    "cryptography>=42.0",
 ]
 
 [project.scripts]
 notes-diff = "scripts.diff_notes:main"
+notes-export = "notes_parser.cli:main"
 
 [tool.uv]
 dev-dependencies = [
@@ -18,11 +21,20 @@ dev-dependencies = [
 
 [tool.ruff]
 line-length = 100
-target-version = "py312"
+target-version = "py310"
+exclude = ["notes_parser/proto/**"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM"]
-ignore = ["E501"]
+ignore = [
+    "E501",      # Line too long
+    "F841",      # Unused variable (ported code)
+    "SIM102",    # Use single if statement (ported code, readability)
+    "SIM105",    # Use contextlib.suppress (stylistic)
+    "SIM108",    # Use ternary operator (stylistic)
+    "SIM115",    # Use context manager (can be overly strict)
+    "SIM118",    # Use `key in dict` instead of `key in dict.keys()` (ported from Ruby)
+]
 
 [tool.ruff.format]
 quote-style = "double"

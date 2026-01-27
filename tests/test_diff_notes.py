@@ -52,9 +52,7 @@ class TestModifiedNotes:
         modified_uuids = {m.after.uuid for m in diff.notes.modified}
         assert "note-uuid-002" in modified_uuids
 
-    def test_modified_includes_before_and_after(
-        self, export_v1: Export, export_v2: Export
-    ) -> None:
+    def test_modified_includes_before_and_after(self, export_v1: Export, export_v2: Export) -> None:
         diff = diff_exports(export_v1, export_v2)
         mod = next(m for m in diff.notes.modified if m.after.uuid == "note-uuid-002")
         assert mod.before.title == "Meeting Notes"
@@ -182,3 +180,52 @@ class TestIsNoteModified:
         note = list(export_v1.notes.values())[0]
         modified = note.model_copy(update={"folder": "Different Folder"})
         assert is_note_modified(note, modified)
+
+
+class TestNullHandling:
+    """Test handling of null values in export data."""
+
+    def test_note_with_null_plaintext(self) -> None:
+        """Notes with null plaintext should load with empty string."""
+        data = {
+            "notes": {
+                "1": {
+                    "uuid": "test-uuid-001",
+                    "title": "Encrypted Note",
+                    "folder": "Secure",
+                    "plaintext": None,
+                    "creation_time": "2025-01-01 10:00:00 +0100",
+                    "modify_time": "2025-01-01 10:00:00 +0100",
+                }
+            },
+            "folders": {},
+        }
+
+        export = Export.from_json(data)
+        note = export.notes["1"]
+
+        assert note.uuid == "test-uuid-001"
+        assert note.plaintext == ""
+
+    def test_note_with_multiple_null_fields(self) -> None:
+        """Notes with multiple null string fields should handle gracefully."""
+        data = {
+            "notes": {
+                "1": {
+                    "uuid": None,
+                    "title": None,
+                    "folder": None,
+                    "plaintext": None,
+                    "creation_time": None,
+                    "modify_time": None,
+                }
+            },
+            "folders": {},
+        }
+
+        export = Export.from_json(data)
+        note = export.notes["1"]
+
+        assert note.uuid == ""
+        assert note.title == ""
+        assert note.plaintext == ""

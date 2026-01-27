@@ -20,12 +20,12 @@ class Note(BaseModel):
     def from_export(cls, data: dict[str, Any]) -> "Note":
         """Create Note from raw export JSON."""
         return cls(
-            uuid=data.get("uuid", ""),
-            title=data.get("title", ""),
-            folder=data.get("folder", ""),
-            plaintext=data.get("plaintext", ""),
-            creation_time=data.get("creation_time", ""),
-            modify_time=data.get("modify_time", ""),
+            uuid=data.get("uuid") or "",
+            title=data.get("title") or "",
+            folder=data.get("folder") or "",
+            plaintext=data.get("plaintext") or "",
+            creation_time=data.get("creation_time") or "",
+            modify_time=data.get("modify_time") or "",
         )
 
 
@@ -43,10 +43,10 @@ class Folder(BaseModel):
     def from_export(cls, data: dict[str, Any]) -> "Folder":
         """Create Folder from raw export JSON."""
         return cls(
-            uuid=data.get("uuid", ""),
+            uuid=data.get("uuid") or "",
             primary_key=data.get("primary_key", 0),
-            name=data.get("name", ""),
-            account=data.get("account", ""),
+            name=data.get("name") or "",
+            account=data.get("account") or "",
             account_id=data.get("account_id", 0),
             parent_folder_id=data.get("parent_folder_id"),
         )

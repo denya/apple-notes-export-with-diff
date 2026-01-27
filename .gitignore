@@ -9,16 +9,29 @@ venv/
 .coverage
 htmlcov/
 .ruff_cache/
+*.egg-info/
+dist/
+build/
 
 # IDE
 .idea/
 .vscode/
+.claude/
 *.swp
 *.swo
+*.sublime-*
 
 # OS
 .DS_Store
 Thumbs.db
+*.log
 
-# uv lock file (optional, can be committed)
-# uv.lock
+# Exports (stored outside repo in ../exports/)
+exports/
+*.json.bak
+*.sqlite-wal
+*.sqlite-shm
+
+# Testing
+.tox/
+.coverage.*
