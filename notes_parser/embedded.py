@@ -423,7 +423,11 @@ class AppleNotesEmbeddedObject:
                         row["Z_PK"], row["ZIDENTIFIER"], row["ZTYPEUTI"], note, backup
                     )
                     tmp_embedded_object.conforms_to = "drawing"
-                elif tmp_uti.is_public() or tmp_uti.uti == "com.apple.macbinary-archive" or tmp_uti.is_dynamic():
+                elif (
+                    tmp_uti.is_public()
+                    or tmp_uti.uti == "com.apple.macbinary-archive"
+                    or tmp_uti.is_dynamic()
+                ):
                     tmp_embedded_object = AppleNotesEmbeddedPublicObject(
                         row["Z_PK"], row["ZIDENTIFIER"], row["ZTYPEUTI"], note, backup
                     )
