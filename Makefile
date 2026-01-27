@@ -30,7 +30,7 @@ setup:
 export:
 	@echo "Running Apple Notes export..."
 	@mkdir -p $(EXPORTS_DIR)/latest
-	cd $(PARSER_DIR) && ruby notes_cloud_ripper.rb -m $(NOTES_DIR) -o $(EXPORTS_DIR)/latest -g --individual-files
+	uv run python -m notes_parser.cli -m $(NOTES_DIR) -o $(EXPORTS_DIR)/latest -g --individual-files
 	@echo "Export complete:"
 	@echo "  HTML: $(EXPORTS_DIR)/latest/notes_rip/html/"
 	@echo "  JSON: $(EXPORTS_DIR)/latest/notes_rip/json/"
@@ -47,11 +47,11 @@ test:
 	uv run pytest -v
 
 lint:
-	uv run ruff check scripts/ tests/
+	uv run ruff check scripts/ tests/ notes_parser/
 
 format:
-	uv run ruff format scripts/ tests/
-	uv run ruff check --fix scripts/ tests/
+	uv run ruff format scripts/ tests/ notes_parser/
+	uv run ruff check --fix scripts/ tests/ notes_parser/
 
 clean:
 	rm -rf __pycache__ .pytest_cache .ruff_cache

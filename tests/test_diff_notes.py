@@ -52,9 +52,7 @@ class TestModifiedNotes:
         modified_uuids = {m.after.uuid for m in diff.notes.modified}
         assert "note-uuid-002" in modified_uuids
 
-    def test_modified_includes_before_and_after(
-        self, export_v1: Export, export_v2: Export
-    ) -> None:
+    def test_modified_includes_before_and_after(self, export_v1: Export, export_v2: Export) -> None:
         diff = diff_exports(export_v1, export_v2)
         mod = next(m for m in diff.notes.modified if m.after.uuid == "note-uuid-002")
         assert mod.before.title == "Meeting Notes"

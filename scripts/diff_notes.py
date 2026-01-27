@@ -4,7 +4,6 @@ import json
 import os
 import re
 import shutil
-import subprocess
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -26,7 +25,6 @@ EXPORTS_DIR = REPO_ROOT / "exports"
 LATEST_DIR = EXPORTS_DIR / "latest"
 DIFFS_DIR = EXPORTS_DIR / "diffs"
 MD_DIR = EXPORTS_DIR / "markdown"
-PARSER_DIR = REPO_ROOT / "apple_cloud_notes_parser"
 NOTES_DIR = Path.home() / "Library/Group Containers/group.com.apple.notes"
 
 
@@ -83,8 +81,9 @@ def generate_markdown_files(export: Export, output_dir: Path | None = None) -> i
         file_path = folder_path / filename
 
         # Write markdown content with YAML frontmatter
+        safe_title = note.title.replace('"', '\\"')
         frontmatter = f"""---
-title: "{note.title.replace('"', '\\"')}"
+title: "{safe_title}"
 uuid: {note.uuid}
 folder: "{note.folder}"
 created: {note.creation_time}
@@ -192,30 +191,22 @@ def diff_exports(old: Export, new: Export) -> DiffResult:
 
 def run_export() -> Path | None:
     """Run the Ruby notes parser to generate a fresh export."""
-    print("Running Apple Notes export...")
+    print("Running Apple Notes export (Python)...")
+
+    from notes_parser.backup import AppleBackup
+    from notes_parser.exporter import ExportOptions, export_notes
 
     LATEST_DIR.mkdir(parents=True, exist_ok=True)
 
-    result = subprocess.run(
-        [
-            "ruby",
-            str(PARSER_DIR / "notes_cloud_ripper.rb"),
-            "-m",
-            str(NOTES_DIR),
-            "-o",
-            str(LATEST_DIR),
-            "-g",
-            "--individual-files",
-        ],
-        capture_output=True,
-        text=True,
-        cwd=PARSER_DIR,
+    options = ExportOptions(
+        backup_type=AppleBackup.MAC_BACKUP_TYPE,
+        target_directory=NOTES_DIR,
+        output_directory=LATEST_DIR,
+        one_output_folder=True,
+        individual_files=True,
     )
 
-    if result.returncode != 0:
-        print(f"Export failed: {result.stderr}")
-        return None
-
+    export_notes(options)
     print("Export complete.")
     return find_latest_export()
 
