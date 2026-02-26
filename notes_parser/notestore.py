@@ -130,15 +130,21 @@ class AppleNoteStore:
 
     @staticmethod
     def get_database_tables(database_to_check: Path) -> list[str]:
+        if not database_to_check.exists() or database_to_check.stat().st_size == 0:
+            return []
         db = sqlite3.connect(database_to_check)
         try:
             rows = db.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()
             return [row[0] for row in rows]
+        except sqlite3.DatabaseError:
+            return []
         finally:
             db.close()
 
     @classmethod
     def get_database_table_columns(cls, database_to_check: Path, table: str) -> list[str]:
+        if not database_to_check.exists() or database_to_check.stat().st_size == 0:
+            return []
         db = sqlite3.connect(database_to_check)
         try:
             rows = db.execute(
@@ -149,16 +155,25 @@ class AppleNoteStore:
             for row in rows:
                 cols += sorted(cls.rip_columns_from_sql(row[0]))
             return cols
+        except sqlite3.DatabaseError:
+            return []
         finally:
             db.close()
 
     @classmethod
     def guess_ios_version(cls, database_to_check: Path) -> AppleNoteStoreVersion:
         tables = cls.get_database_tables(database_to_check)
+        if not tables:
+            return AppleNoteStoreVersion(AppleNoteStoreVersion.IOS_VERSION_UNKNOWN)
         zic_cols = cls.get_database_table_columns(database_to_check, "ZICCLOUDSYNCINGOBJECT")
         zic_data_cols = cls.get_database_table_columns(database_to_check, "ZICNOTEDATA")
         if not zic_data_cols:
-            return AppleNoteStoreVersion(AppleNoteStoreVersion.IOS_LEGACY_VERSION)
+            legacy_markers = {"ZACCOUNT", "ZNOTE", "ZNOTEBODY", "ZSTORE"}
+            if legacy_markers.intersection(set(tables)):
+                return AppleNoteStoreVersion(AppleNoteStoreVersion.IOS_LEGACY_VERSION)
+            return AppleNoteStoreVersion(AppleNoteStoreVersion.IOS_VERSION_UNKNOWN)
+        if not zic_cols:
+            return AppleNoteStoreVersion(AppleNoteStoreVersion.IOS_VERSION_UNKNOWN)
         if "ZATTRIBUTEDSNIPPET: BLOB" in zic_cols:
             return AppleNoteStoreVersion(AppleNoteStoreVersion.IOS_VERSION_26)
         if "ZUNAPPLIEDENCRYPTEDRECORDDATA: BLOB" in zic_cols:
@@ -190,9 +205,15 @@ class AppleNoteStore:
             self.database.close()
 
     def valid_notes(self) -> bool:
-        if self.version.version_number >= AppleNoteStoreVersion.IOS_LEGACY_VERSION:
-            return True
-        expected_tables = {"ZICCLOUDSYNCINGOBJECT", "ZICNOTEDATA"}
+        if self.version.unknown():
+            return False
+        self.open()
+        if self.database is None:
+            return False
+        if self.version.legacy():
+            expected_tables = {"ZACCOUNT", "ZNOTE", "ZNOTEBODY", "ZSTORE"}
+        else:
+            expected_tables = {"ZICCLOUDSYNCINGOBJECT", "ZICNOTEDATA"}
         for row in self.database.execute("SELECT name FROM sqlite_master WHERE type='table'"):
             expected_tables.discard(row["name"])
         return not expected_tables

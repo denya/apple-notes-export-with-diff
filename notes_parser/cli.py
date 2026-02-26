@@ -49,6 +49,10 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--markdown", action="store_true", help="Generate markdown files after export"
     )
+    parser.add_argument(
+        "--markdown-output-dir",
+        help="Output directory for markdown files (used with --markdown or --diff)",
+    )
 
     return parser
 
@@ -64,11 +68,12 @@ def main(argv: list[str] | None = None) -> int:
     logging.basicConfig(level=logging.INFO)
     parser = build_parser()
     args = parser.parse_args(argv)
+    markdown_output_dir = Path(args.markdown_output_dir) if args.markdown_output_dir else None
 
     if args.diff:
         from scripts.diff_notes import main as diff_main
 
-        return diff_main()
+        return diff_main(markdown_output_dir=markdown_output_dir)
 
     backup_type = None
     target = None
@@ -115,7 +120,7 @@ def main(argv: list[str] | None = None) -> int:
         latest = find_latest_export()
         if latest:
             export = load_export(latest)
-            count = generate_markdown_files(export)
-            print(f"Generated {count} markdown files in {MD_DIR}")
+            count = generate_markdown_files(export, output_dir=markdown_output_dir)
+            print(f"Generated {count} markdown files in {markdown_output_dir or MD_DIR}")
 
     return 0

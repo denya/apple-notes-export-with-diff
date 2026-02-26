@@ -1,5 +1,6 @@
 """Core diff logic for Apple Notes exports."""
 
+import argparse
 import json
 import os
 import re
@@ -206,9 +207,12 @@ def run_export() -> Path | None:
         individual_files=True,
     )
 
-    export_notes(options)
+    exported_json = export_notes(options)
+    if exported_json is None:
+        print("Export failed.")
+        return None
     print("Export complete.")
-    return find_latest_export()
+    return exported_json
 
 
 def save_diff(diff: DiffResult, old_path: str, new_path: str) -> Path:
@@ -259,17 +263,19 @@ def print_summary(diff: DiffResult) -> None:
             print(f"  ... and {len(diff.notes.removed) - 5} more")
 
 
-def main() -> int:
+def main(markdown_output_dir: Path | None = None) -> int:
     """Main entry point for diff command."""
+    markdown_dir = markdown_output_dir or MD_DIR
     prev_export_path = find_latest_export()
 
     if prev_export_path is None:
         print("No previous export found. Running initial export...")
         new_path = run_export()
-        if new_path:
-            export = load_export(new_path)
-            md_count = generate_markdown_files(export)
-            print(f"Generated {md_count} markdown files in {MD_DIR}")
+        if new_path is None:
+            return 1
+        export = load_export(new_path)
+        md_count = generate_markdown_files(export, output_dir=markdown_dir)
+        print(f"Generated {md_count} markdown files in {markdown_dir}")
         print("Initial export complete. Run again to generate diff.")
         return 0
 
@@ -291,8 +297,8 @@ def main() -> int:
     print(f"Loading new export: {new_export_path}")
     new_export = load_export(new_export_path)
 
-    md_count = generate_markdown_files(new_export)
-    print(f"Generated {md_count} markdown files in {MD_DIR}")
+    md_count = generate_markdown_files(new_export, output_dir=markdown_dir)
+    print(f"Generated {md_count} markdown files in {markdown_dir}")
 
     diff = diff_exports(prev_export, new_export)
 
@@ -316,4 +322,12 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    parser = argparse.ArgumentParser(description="Export Apple Notes and generate diff output.")
+    parser.add_argument(
+        "--markdown-output-dir",
+        dest="markdown_output_dir",
+        help="Output directory for generated markdown files",
+    )
+    args = parser.parse_args()
+    markdown_output_dir = Path(args.markdown_output_dir) if args.markdown_output_dir else None
+    sys.exit(main(markdown_output_dir=markdown_output_dir))

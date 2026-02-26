@@ -58,6 +58,18 @@ def create_backup(options: ExportOptions, logger: logging.Logger) -> AppleBackup
     return None
 
 
+def remove_output_directory(path: Path) -> None:
+    try:
+        shutil.rmtree(path)
+    except PermissionError as exc:
+        raise PermissionError(
+            f"Unable to remove existing export directory: {path}. "
+            "This usually means files were created by sudo. "
+            "Fix ownership with: sudo chown -R \"$(id -un):$(id -gn)\" "
+            f"\"{path}\" and rerun without sudo."
+        ) from exc
+
+
 def export_notes(options: ExportOptions, logger: logging.Logger | None = None) -> Path | None:
     logger = logger or logging.getLogger("notes_parser")
     output_directory = options.output_directory
@@ -67,12 +79,22 @@ def export_notes(options: ExportOptions, logger: logging.Logger | None = None) -
         output_directory = output_directory / datetime.now().strftime("%Y_%m_%d-%H_%M_%S")
 
     if options.one_output_folder and output_directory.exists():
-        shutil.rmtree(output_directory)
+        try:
+            remove_output_directory(output_directory)
+        except PermissionError as exc:
+            print(str(exc))
+            return None
     ensure_dir(output_directory)
 
     options = ExportOptions(**{**options.__dict__, "output_directory": output_directory})
 
-    backup = create_backup(options, logger)
+    try:
+        backup = create_backup(options, logger)
+    except RuntimeError as exc:
+        if output_directory.exists():
+            shutil.rmtree(output_directory, ignore_errors=True)
+        print(str(exc))
+        return None
     if (
         not backup
         or not backup.valid()

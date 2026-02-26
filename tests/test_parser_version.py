@@ -32,3 +32,10 @@ def test_guess_ios_version_legacy(tmp_path: Path) -> None:
     conn.close()
     version = AppleNoteStore.guess_ios_version(db_path)
     assert version.version_number == AppleNoteStoreVersion.IOS_LEGACY_VERSION
+
+
+def test_guess_ios_version_missing_database_is_unknown(tmp_path: Path) -> None:
+    db_path = tmp_path / "does_not_exist.sqlite"
+    version = AppleNoteStore.guess_ios_version(db_path)
+    assert version.version_number == AppleNoteStoreVersion.IOS_VERSION_UNKNOWN
+    assert not db_path.exists()

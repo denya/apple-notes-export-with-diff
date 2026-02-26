@@ -90,7 +90,7 @@ class AppleBackup:
     def valid(self) -> bool:
         raise NotImplementedError
 
-    def copy_notes_database(self, filepath: Path, destination: Path) -> None:
+    def copy_notes_database(self, filepath: Path, destination: Path) -> bool:
         try:
             shutil.copy(filepath, destination)
             wal = filepath.with_name(filepath.name + "-wal")
@@ -99,8 +99,15 @@ class AppleBackup:
                 shutil.copy(wal, self.output_folder)
             if shm.exists():
                 shutil.copy(shm, self.output_folder)
-        except Exception:
-            self.logger.error("Failed to copy %s or journals", filepath)
+            return True
+        except Exception as exc:
+            self.logger.error("Failed to copy %s or journals: %s", filepath, exc)
+            try:
+                if destination.exists():
+                    destination.unlink()
+            except Exception:
+                pass
+            return False
 
     def strip_account_path(self, pathstring: str) -> str:
         if not isinstance(pathstring, str):
@@ -215,9 +222,25 @@ class AppleBackupMac(AppleBackup):
         super().__init__(root_folder, AppleBackup.MAC_BACKUP_TYPE, output_folder, decrypter)
         if self.valid():
             print(f"Created a new AppleBackup from Mac backup: {self.root_folder}")
-            self.copy_notes_database(
+            copy_ok = self.copy_notes_database(
                 self.root_folder / "NoteStore.sqlite", self.note_store_modern_location
             )
+            if not copy_ok:
+                raise RuntimeError(
+                    "Failed to copy NoteStore.sqlite from the macOS Notes container. "
+                    "Run without sudo and ensure your terminal has Full Disk Access."
+                )
+            if (
+                not self.note_store_modern_location.exists()
+                or self.note_store_modern_location.stat().st_size == 0
+            ):
+                raise RuntimeError(
+                    f"Copied NoteStore.sqlite is missing or empty: {self.note_store_modern_location}"
+                )
+            if not self.has_correct_columns(self.note_store_modern_location):
+                raise RuntimeError(
+                    "Copied NoteStore.sqlite does not contain expected Apple Notes tables."
+                )
             from .notestore import AppleNoteStore
 
             modern_note_version = AppleNoteStore.guess_ios_version(self.note_store_modern_location)
